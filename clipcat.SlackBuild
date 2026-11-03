@@ -26,8 +26,8 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=clipcat
-VERSION=${VERSION:-0.25.0}
-GIT_SHA=${GIT_SHA:-be84772da6978be2c3336c9fabd602f39ad5049b} # after 0.25.0
+VERSION=${VERSION:-0.26.0}
+GIT_SHA=${GIT_SHA:-f675de59b54ab865b38aaf2296758c734132f7a0} # after 0.26.0
 GIT_URL="https://github.com/xrelkd/clipcat.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

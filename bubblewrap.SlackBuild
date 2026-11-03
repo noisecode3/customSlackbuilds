@@ -26,8 +26,8 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=bubblewrap
-VERSION=${VERSION:-0.11.1}
-GIT_SHA=${GIT_SHA:-124c4cdf4321f63ef17a1cb0ce8f9dd45bd7adbe}
+VERSION=${VERSION:-0.13.1}
+GIT_SHA=${GIT_SHA:-362936aea0d5c6e70f7af75d2d44b5a914cb4ba2}
 GIT_URL="https://github.com/containers/bubblewrap.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

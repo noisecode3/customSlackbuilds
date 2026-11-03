@@ -1,0 +1,155 @@
+#!/bin/bash
+
+# Slackware build script for shader-slang
+
+# Copyright Martin Bångens Sweden
+# All rights reserved.
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# shellcheck disable=SC2034
+cd "$(dirname "$0")"; CWD=$(pwd)
+
+PRGNAM=shader-slang
+VERSION=${VERSION:-2026.20}
+GIT_SHA=${GIT_SHA:-d9ede2dd5836afc0e9586da18d9236b171d0faa8}
+GIT_URL="https://github.com/shader-slang/slang.git"
+BUILD=${BUILD:-1}
+TAG=${TAG:-_SBo}
+PKGTYPE=${PKGTYPE:-tgz}
+
+# shellcheck disable=SC1091
+source helpers/bash_funktions
+
+use_opt_python3
+
+set -e
+
+prepare_git_source "$GIT_URL" "$GIT_SHA"
+set_permissions
+
+cd external
+  git_extra_source \
+    "https://github.com/richgel999/miniz.git" \
+    "77d0dce8627735138c51770d1799a1ef48f2117d"
+
+  git_extra_source \
+    "https://github.com/KhronosGroup/Vulkan-Headers.git" \
+    "c46850864f4661461b0f6cb9922c058ffea4915e"
+
+  rmdir vulkan
+  mv Vulkan-Headers vulkan
+
+  git_extra_source \
+    "https://github.com/KhronosGroup/glslang.git" \
+    "e1b562a8bed273a02f30b59b66a5d499793cede5"
+
+  git_extra_source \
+    "https://github.com/KhronosGroup/spirv-tools.git" \
+    "ef96ed763b43b59b33b31b362f09a02b729fa1c9"
+
+  git_extra_source \
+    "https://github.com/KhronosGroup/spirv-headers.git" \
+    "04fd3caa1e8267e4d95c806cad901181728e1006"
+
+
+  git_extra_source \
+    "https://github.com/swiftlang/swift-cmark.git" \
+    "a7ecfef490df1b17927ea828bc2a73cc0b69990d"
+
+  rmdir cmark
+  mv swift-cmark cmark
+
+  git_extra_source \
+    "https://github.com/lua/lua.git" \
+    "7579fc9d7ed90240487251dfb69168f8e64e9294"
+
+  git_extra_source \
+    "https://github.com/martinus/unordered_dense.git" \
+    "ddd49116e63be7345b448351cad153653a712fdb"
+
+cd ..
+
+export PATH="/opt/cmake-opt/bin/:$PATH"
+
+if [ -n "$LIBDIRSUFFIX" ]; then
+  # shellcheck disable=SC2016
+  sed -i 's|^set(library_subdir lib)|set(library_subdir ${CMAKE_INSTALL_LIBDIR})|' \
+    cmake/SlangTarget.cmake
+  # shellcheck disable=SC2016
+  sed -i 's|DESTINATION "lib/pkgconfig"|DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"|' \
+    CMakeLists.txt
+  # shellcheck disable=SC2016
+  sed -i 's|^libdir=${prefix}/lib$|libdir=${prefix}/lib'"$LIBDIRSUFFIX"'|' \
+    extras/pkgconfig/slang-compiler.pc.in
+  # shellcheck disable=SC2016
+  sed -i "s|set(slang_library_dir \"lib\")|set(slang_library_dir \"lib$LIBDIRSUFFIX\")|" \
+    source/standard-modules/CMakeLists.txt
+fi
+
+cmake -B build -S . -Wno-dev \
+  -DCMAKE_BUILD_TYPE='Release' \
+  -DCMAKE_INSTALL_PREFIX=/usr \
+  -DCMAKE_INSTALL_LIBDIR="lib$LIBDIRSUFFIX" \
+  -DCMAKE_INSTALL_MANDIR=man \
+  -DCMAKE_INSTALL_DOCDIR="/usr/doc/$PRGNAM-$VERSION" \
+  -DCMAKE_C_FLAGS_RELEASE="$SLKCFLAGS" \
+  -DCMAKE_CXX_FLAGS_RELEASE="$SLKCFLAGS" \
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+  -DSLANG_VERSION_NUMERIC="$VERSION" \
+  -DSLANG_VERSION_FULL="v$VERSION" \
+  -DSLANG_ENABLE_RELEASE_DEBUG_INFO=FALSE \
+  -DSLANG_ENABLE_SPLIT_DEBUG_INFO=FALSE \
+  -DSLANG_ENABLE_TESTS=FALSE \
+  -DSLANG_ENABLE_SLANG_RHI=FALSE \
+  -DSLANG_USE_SYSTEM_MINIZ=FALSE \
+  -DSLANG_USE_SYSTEM_GLSLANG=FALSE \
+  -DSLANG_USE_SYSTEM_UNORDERED_DENSE=FALSE \
+  -DSLANG_USE_SYSTEM_LZ4=TRUE \
+  -DSLANG_USE_SYSTEM_VULKAN_HEADERS=FALSE \
+  -DSLANG_USE_SYSTEM_SPIRV_HEADERS=FALSE \
+  -DSLANG_USE_SYSTEM_SPIRV_TOOLS=FALSE \
+  -DSLANG_SLANG_LLVM_FLAVOR=DISABLE \
+  -DSLANG_ENABLE_SLANG_PROXY=FALSE \
+  -DSLANG_ENABLE_GFX=FALSE
+
+cmake --build build
+DESTDIR="$PKG" cmake --install build
+
+strip_pkg
+install_docs LICENSE
+
+mv "$PKG"/usr/share/doc/slang/* "$PKG/usr/doc/$PRGNAM-$VERSION"/
+rm -rf "$PKG/usr/doc/$PRGNAM-$VERSION/generated"
+rmdir "$PKG"/usr/share/doc/slang "$PKG"/usr/share/doc  || true
+rmdir "$PKG"/usr/share 2>/dev/null || true
+
+
+#   |-----handy-ruler------------------------------------------------------|
+write_slack_desc "$PKG" "$PRGNAM" \
+    "$PRGNAM (Making it easier to work with shaders)" \
+    "Slang is a shading language that makes it easier to build and maintain" \
+    "large shader codebases in a modular and extensible fashion, while also" \
+    "maintaining the highest possible performance on modern GPUs and" \
+    "graphics APIs. Slang is based on years of collaboration between" \
+    "researchers at NVIDIA, Carnegie Mellon University, Stanford, MIT, UCSD" \
+    "and the University of Washington." \
+    ""
+
+cd "$PKG"
+/sbin/makepkg -l y -c n "$OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"

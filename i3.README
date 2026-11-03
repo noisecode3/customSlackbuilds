@@ -15,7 +15,7 @@ You have to generate the private key, then log in to GitHub using
 key, and protect your private key with a password. After cloning
 your repository, run:
 
-git remote set-url origin git@github.com/repo.git
+git remote set-url origin git@github.com:noisecode3/repo.git
 
 Then, in ~/.ssh/config:
 

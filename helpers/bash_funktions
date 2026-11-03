@@ -238,6 +238,18 @@ prepare_git_source () {
   git -c advice.detachedHead=false checkout "$GIT_SHA" || exit 1
 }
 
+git_extra_source () {
+  local URL=$1
+  local REPO="${URL##*/}"
+  REPO="${REPO%.git}"
+  local GIT_SHA=$2
+  rm -rf "$REPO"
+  git clone "$URL" || exit 1
+  cd "$REPO" || exit 1
+  git -c advice.detachedHead=false checkout "$GIT_SHA" || exit 1
+  cd .. || exit 1
+}
+
 prepare_tar_source () {
   local URL=$1
   local TAR="${URL##*/}"

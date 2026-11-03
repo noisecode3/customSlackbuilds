@@ -26,8 +26,8 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=zathura
-VERSION=${VERSION:-2026.05.20}
-GIT_SHA=${GIT_SHA:-4f35eaf5cddef2d541a7c810fa6e8a71a9d4f541}
+VERSION=${VERSION:-2026.10.4}
+GIT_SHA=${GIT_SHA:-e5d5c40890c7f08718ade6db07a58a43bcf1f9e7}
 GIT_URL="https://github.com/pwmt/zathura.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

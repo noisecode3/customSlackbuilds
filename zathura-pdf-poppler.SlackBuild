@@ -26,8 +26,8 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=zathura-pdf-poppler
-VERSION=${VERSION:-2026.05.10}
-GIT_SHA=${GIT_SHA:-8c266d0864df5a73a61fd80342eb3b238b6eb42c}
+VERSION=${VERSION:-2026.07.18}
+GIT_SHA=${GIT_SHA:-2aaedd3342a12f8d45b209995c375cbdfbf05137}
 GIT_URL="https://github.com/pwmt/zathura-pdf-poppler.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

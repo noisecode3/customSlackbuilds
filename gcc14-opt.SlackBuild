@@ -26,9 +26,9 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=gcc14-opt
-VERSION=${VERSION:-14.3.0}
-TAR_SHA=${TAR_SHA:-e0dc77297625631ac8e50fa92fffefe899a4eb702592da5c32ef04e2293aca3a}
-TAR_URL="https://ftp.gnu.org/gnu/gcc/gcc-${VERSION}/gcc-${VERSION}.tar.xz"
+VERSION=${VERSION:-14.4.1}
+GIT_SHA=${GIT_SHA:-c5002be36bb98978331f74bac77e6756fe4d6791}
+GIT_URL="https://github.com/gcc-mirror/gcc.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}
 PKGTYPE=${PKGTYPE:-tgz}
@@ -38,7 +38,7 @@ source helpers/bash_funktions
 
 set -e
 
-prepare_tar_source "$TAR_URL" "$TAR_SHA"
+prepare_git_source "$GIT_URL" "$GIT_SHA"
 chown -R root:root .
 find . \
   \( -perm 777 -o -perm 775 -o -perm 754 \) \
@@ -66,24 +66,16 @@ make install DESTDIR="$PKG"
 
 strip_pkg
 
-mv "$PKG/usr/info/cpp.info" "$PKG/usr/info/cpp14.info"
-mv "$PKG/usr/info/cppinternals.info" "$PKG/usr/info/cppinternals14.info"
-rm "$PKG/usr/info/dir"
-mv "$PKG/usr/info/gcc.info" "$PKG/usr/info/gcc14.info"
-mv "$PKG/usr/info/gccinstall.info" "$PKG/usr/info/gccinstall14.info"
-mv "$PKG/usr/info/gccint.info" "$PKG/usr/info/gccint14.info"
-mv "$PKG/usr/info/libgomp.info" "$PKG/usr/info/libgomp14.info"
-mv "$PKG/usr/info/libquadmath.info" "$PKG/usr/info/libquadmath14.info"
-
-mv "$PKG/usr/man/man1/cpp.1" "$PKG/usr/man/man1/cpp14.1"
-mv "$PKG/usr/man/man1/gcc.1" "$PKG/usr/man/man1/gcc14.1"
-mv "$PKG/usr/man/man1/gcov-dump.1" "$PKG/usr/man/man1/gcov-dump14.1"
-mv "$PKG/usr/man/man1/gcov-tool.1" "$PKG/usr/man/man1/gcov-tool14.1"
-mv "$PKG/usr/man/man1/gcov.1" "$PKG/usr/man/man1/gcov14.1"
-mv "$PKG/usr/man/man1/lto-dump.1" "$PKG/usr/man/man1/lto-dump14.1"
+add_version_info 14
 rm "$PKG/usr/man/man7/fsf-funding.7"
 rm "$PKG/usr/man/man7/gfdl.7"
 rm "$PKG/usr/man/man7/gpl.7"
+add_version_man 14
+
+chmod 0755 "$PKG/opt/gcc14/lib64/libgcc_s.so.1"
+
+rmdir "$PKG/usr/man/man7"
+rmdir "$PKG/opt/gcc14/include"
 
 gzip_info
 gzip_man
@@ -93,6 +85,26 @@ install_docs COPYING COPYING3
 write_slack_desc "$PKG" "$PRGNAM" \
     "$PRGNAM (GCC package with C23 support)" \
     "This package contains the compiler needed for compile C23."
+
+
+doinst=$(cat <<'EOINS'
+if [ -x /usr/bin/install-info ]; then
+  /usr/bin/install-info --info-dir=usr/info usr/info/blah.gz 1> /dev/null 2>&1
+fi
+EOINS
+)
+echo "$doinst" >> "$PKG/install/doinst.sh"
+
+douninst=$(cat <<'EOINS'
+if [ -x /usr/bin/install-info -a -d usr/info ]; then
+  ( cd usr/info
+    rm -f dir
+    for i in *.info*; do /usr/bin/install-info $i dir 2>/dev/null; done
+  )
+fi
+EOINS
+)
+echo "$douninst" >> "$PKG/install/douninst.sh"
 
 cd "$PKG"
 /sbin/makepkg -l y -c n "$OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
