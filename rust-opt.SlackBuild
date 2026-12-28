@@ -2,7 +2,7 @@
 
 # Slackware build script for rust-opt
 
-# Copyright Martin Bångens 2024
+# Copyright Martin Bångens 2026
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -26,9 +26,9 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=rust-opt
-VERSION=${VERSION:-1.94.1}
-BOOTSTRAP_DATE=${BOOTSTRAP_DATE:-2026-03-26}
-TAR_SHA=${GIT_SHA:-ea7866c5cab0d8c99e7416bcc5f9ecf0e122d396b85c7e7dee5669f10ee80194}
+VERSION=${VERSION:-1.98.0}
+BOOTSTRAP_DATE=${BOOTSTRAP_DATE:-2026-08-20}
+TAR_SHA=${GIT_SHA:-aa30409afa67bd1ada244cefd82c7980e6a65bc113bb978e934b2413c75e3900}
 TAR_URL="https://static.rust-lang.org/dist/${BOOTSTRAP_DATE}/rust-${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

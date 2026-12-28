@@ -26,8 +26,8 @@
 cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=mcat
-VERSION=${VERSION:-0.6.5}
-GIT_SHA=${GIT_SHA:-c77468eb9bc0a411d84e16f0b8e74af5bebe1af5}
+VERSION=${VERSION:-0.6.9}
+GIT_SHA=${GIT_SHA:-89aaa217058dcd2a97b03706d2648f3efb604658}
 GIT_URL="https://github.com/Skardyy/mcat.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}

@@ -27,7 +27,7 @@ cd "$(dirname "$0")"; CWD=$(pwd)
 
 PRGNAM=picom
 VERSION=${VERSION:-13.0}
-GIT_SHA=${GIT_SHA:-3502b29b8316c368229c25646dde6aff978bab67}
+GIT_SHA=${GIT_SHA:-244c795714107402bdc5b95ce82254674c292841}
 GIT_URL="https://github.com/yshui/picom.git"
 BUILD=${BUILD:-1}
 TAG=${TAG:-_SBo}
